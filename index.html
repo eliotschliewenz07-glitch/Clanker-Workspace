@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#2f6fde">
-<meta name="launcher-build" content="1797745118582">
+<meta name="launcher-build" content="1797745387930">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="3D Print Tools">
@@ -178,7 +178,7 @@
     <input type="text" id="pRepo" maxlength="100" autocomplete="off" spellcheck="false" placeholder="print-tools" required="">
     <label for="pToken">GitHub key (token)</label>
     <input type="password" id="pToken" autocomplete="off" spellcheck="false" placeholder="github_pat_…" required="">
-    <details id="pHelp" open="">
+    <details id="pHelp">
       <summary>How do I get a key?</summary>
       <ol class="steps">
         <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub’s “new key” page</a> and sign in if asked.</li>
@@ -203,7 +203,7 @@
 
 <input type="file" id="fileInput" accept=".html,.htm,text/html" multiple="" hidden="">
 <div class="drop dev-only">Drop .html files to add them</div>
-<div class="toast" id="toast">Published! People get the update next time they open the app.</div>
+<div class="toast" id="toast"></div>
 
 <!-- Every app in this launcher lives here, so the file works on its own when shared. -->
 <script type="application/json" id="launcher-settings">{"title":"3D Print Tools","subtitle":"Click an app to open it","version":"Version 1.0 (Beta)","message":"This is still in beta and a full app is coming soon.","updated":1797743853242}</script>
@@ -651,10 +651,11 @@
     let pagesNote = '';
     try { await gh(R + '/pages'); }
     catch (err) {
+      const howTo = '\n\nOne more step to turn on hosting: on GitHub, open your repository → Settings → Pages. Under “Branch”, pick “' + branch + '”, leave “/ (root)”, and click Save. The link works a minute or two later.';
       if (err.status === 404) {
         try { await gh(R + '/pages', { method: 'POST', body: JSON.stringify({ source: { branch, path: '/' } }) }); pagesNote = '\nHosting was just turned on, so the first time can take a few minutes.'; }
-        catch (e2) { pagesNote = '\nIf the link doesn’t open after a few minutes: on GitHub, open your repository → Settings → Pages, set Branch to “' + branch + '”, and click Save.'; }
-      }
+        catch (e2) { pagesNote = e2.status === 409 ? '' : howTo; }
+      } else pagesNote = howTo;
     }
     const url = siteUrl(pub);
     say('Published! ' + apps.length + ' apps are going online now. They’ll be live in about a minute at ' + url + pagesNote + privNote);
