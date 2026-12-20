@@ -1,6 +1,6 @@
 {
-  "name": "Clanks Tools",
-  "short_name": "Clanks Tools",
+  "name": "Clanker Workspace",
+  "short_name": "Clanker Workspace",
   "description": "Click an app to open it",
   "id": "./",
   "start_url": "./",
